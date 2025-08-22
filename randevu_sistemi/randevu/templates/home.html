@@ -1,0 +1,746 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Giriş Yap - RandevuSistem</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary-color: #b793da;
+      --primary-dark: #9f7aca;
+      --accent-color: #e879f9;
+      --secondary-color: #f8fafc;
+      --text-primary: #2d1b69;
+      --text-secondary: #6b46c1;
+      --border-color: #e9d5ff;
+      --success-color: #10b981;
+      --error-color: #ef4444;
+      --shadow: 0 15px 35px rgba(183, 147, 218, 0.15);
+      --shadow-lg: 0 25px 50px rgba(183, 147, 218, 0.25);
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #b793da 100%);
+      background-attachment: fixed;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 30px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 850px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(20px);
+      border-radius: 25px;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+      border: 1px solid rgba(183, 147, 218, 0.2);
+    }
+
+    .header {
+      text-align: center;
+      padding: 45px 20px 25px;
+      background: linear-gradient(135deg, rgba(183, 147, 218, 0.1) 0%, rgba(232, 121, 249, 0.1) 100%);
+      border-bottom: 2px solid var(--border-color);
+    }
+
+    .header h1 {
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+      text-shadow: 2px 2px 4px rgba(183, 147, 218, 0.3);
+    }
+
+    .header p {
+      color: var(--text-secondary);
+      font-size: 1.2rem;
+      font-weight: 500;
+    }
+
+    .tab-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 25px;
+      padding: 35px 20px;
+      background: linear-gradient(135deg, rgba(183, 147, 218, 0.05) 0%, rgba(255, 255, 255, 0.8) 100%);
+    }
+
+    .tab-btn {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 18px 40px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px solid var(--primary-color);
+      border-radius: 15px;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--primary-color);
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tab-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(183, 147, 218, 0.4), transparent);
+      transition: left 0.5s;
+    }
+
+    .tab-btn:hover::before {
+      left: 100%;
+    }
+
+    .tab-btn:hover {
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 15px 30px rgba(183, 147, 218, 0.4);
+      border-color: var(--accent-color);
+      color: var(--primary-dark);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+      color: white;
+      border-color: var(--primary-color);
+      transform: translateY(-3px) scale(1.05);
+      box-shadow: 0 15px 30px rgba(183, 147, 218, 0.4);
+    }
+
+    .tab-btn i {
+      font-size: 1.3rem;
+    }
+
+    .forms-container {
+      display: flex;
+      min-height: 500px;
+      position: relative;
+    }
+
+    .form-section {
+      flex: 1;
+      padding: 40px;
+      transition: all 0.5s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .form-section.inactive {
+      background: linear-gradient(135deg, rgba(183, 147, 218, 0.08), rgba(232, 121, 249, 0.08));
+      pointer-events: none;
+    }
+
+    .form-section.inactive::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(183, 147, 218, 0.15);
+      backdrop-filter: blur(12px);
+      z-index: 10;
+    }
+
+    .form-section.inactive .inactive-overlay {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 11;
+      text-align: center;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding: 30px;
+      max-width: 80%;
+    }
+
+    .inactive-overlay img {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      object-fit: cover;
+      margin-bottom: 20px;
+      border: 4px solid var(--primary-color);
+      box-shadow: 0 8px 20px rgba(183, 147, 218, 0.3);
+    }
+
+    .inactive-overlay h3 {
+      color: var(--text-primary);
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .inactive-overlay p {
+      color: var(--text-secondary);
+      font-size: 1rem;
+      font-weight: 500;
+    }
+
+    .form-title {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .form-subtitle {
+      color: var(--text-secondary);
+      margin-bottom: 30px;
+      font-size: 1.05rem;
+    }
+
+    .form-group {
+      margin-bottom: 24px;
+      position: relative;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+
+    .input-wrapper {
+      position: relative;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 16px 18px;
+      border: 2px solid var(--border-color);
+      border-radius: 12px;
+      font-size: 1.05rem;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--text-primary);
+    }
+
+    .form-group input:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 4px rgba(183, 147, 218, 0.15);
+      background: white;
+      transform: translateY(-2px);
+    }
+
+    .form-group input::placeholder {
+      color: rgba(183, 147, 218, 0.7);
+    }
+
+    .password-toggle {
+      position: absolute;
+      right: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+    }
+
+    .forgot-password {
+      text-align: right;
+      margin-top: 8px;
+    }
+
+    .forgot-password a {
+      color: var(--primary-color);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.3s ease;
+    }
+
+    .forgot-password a:hover {
+      color: var(--accent-color);
+      text-decoration: underline;
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 18px;
+      background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+      border: none;
+      border-radius: 15px;
+      color: white;
+      font-size: 1.2rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      margin-top: 25px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .submit-btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+      transition: left 0.6s;
+    }
+
+    .submit-btn:hover::before {
+      left: 100%;
+    }
+
+    .submit-btn:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 20px 40px rgba(183, 147, 218, 0.4);
+    }
+
+    .submit-btn:active {
+      transform: translateY(-1px) scale(1.01);
+    }
+
+    .register-link {
+      text-align: center;
+      margin-top: 25px;
+      padding: 20px;
+      background: rgba(183, 147, 218, 0.05);
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+    }
+
+    .register-link p {
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      font-size: 0.95rem;
+    }
+
+    .register-link a {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--primary-color);
+      text-decoration: none;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .register-link a:hover {
+      background: var(--primary-color);
+      color: white;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px rgba(183, 147, 218, 0.3);
+    }
+
+    .remember-me {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 15px;
+    }
+
+    .remember-me input[type="checkbox"] {
+      width: auto;
+      margin: 0;
+      transform: scale(1.2);
+      accent-color: var(--primary-color);
+    }
+
+    .remember-me label {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .error-message {
+      color: var(--error-color);
+      font-size: 0.9rem;
+      margin-top: 5px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .success-message {
+      color: var(--success-color);
+      font-size: 0.9rem;
+      margin-top: 5px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    @media (max-width: 768px) {
+      .forms-container {
+        flex-direction: column;
+      }
+      
+      .tab-buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .header h1 {
+        font-size: 2rem;
+      }
+      
+      .form-section {
+        padding: 30px 20px;
+      }
+
+      .inactive-overlay {
+        max-width: 90%;
+        padding: 20px;
+      }
+
+      .inactive-overlay img {
+        width: 100px;
+        height: 100px;
+      }
+    }
+
+    .loading {
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    .loading .submit-btn {
+      background: var(--text-secondary);
+    }
+
+    .animate-fade-in {
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Placeholder images for demonstration */
+    .placeholder-img {
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 3rem;
+      margin-bottom: 20px;
+      border: 4px solid var(--primary-color);
+      box-shadow: 0 8px 20px rgba(183, 147, 218, 0.3);
+    }
+  </style>
+</head>
+<body>
+
+<div class="container animate-fade-in">
+  <div class="header">
+    <h1><i class="fas fa-calendar-check"></i> RandevuSistem</h1>
+    <p>Hesabınıza giriş yapın ve randevu yönetimine başlayın</p>
+  </div>
+
+  <div class="tab-buttons">
+    <button class="tab-btn active" id="btnCustomer">
+      <i class="fas fa-user"></i>
+      <span>Müşteri Girişi</span>
+    </button>
+    <button class="tab-btn" id="btnProvider">
+      <i class="fas fa-building"></i>
+      <span>İşletme Girişi</span>
+    </button>
+  </div>
+
+  <div class="forms-container">
+    <!-- Müşteri Giriş Formu -->
+    <div class="form-section" id="customerForm">
+      <div class="form-title">
+        <i class="fas fa-sign-in-alt"></i>
+        Müşteri Girişi
+      </div>
+      <p class="form-subtitle">Randevu almak için giriş yapın</p>
+      
+      <form method="post" action="" id="customerLoginForm">
+        {% csrf_token %}
+        <input type="hidden" name="user_type" value="customer" />
+        
+        <div class="form-group">
+          <label>Kullanıcı Adı veya E-posta</label>
+          <input type="text" name="username" required placeholder="Kullanıcı adınız veya e-posta adresiniz" autocomplete="username">
+        </div>
+
+        <div class="form-group">
+          <label>Şifre</label>
+          <div class="input-wrapper">
+            <input type="password" name="password" required placeholder="Şifrenizi girin" id="customerPassword" autocomplete="current-password">
+            <i class="fas fa-eye password-toggle" onclick="togglePassword('customerPassword', this)"></i>
+          </div>
+          <div class="forgot-password">
+            <a href="#" onclick="alert('Şifre sıfırlama özelliği yakında eklenecek!')">Şifremi Unuttum</a>
+          </div>
+        </div>
+
+        <div class="remember-me">
+          <input type="checkbox" name="remember_me" id="customerRemember">
+          <label for="customerRemember">Beni Hatırla</label>
+        </div>
+
+        <button type="submit" class="submit-btn">
+          <i class="fas fa-sign-in-alt"></i>
+          Müşteri Girişi Yap
+        </button>
+      </form>
+
+      <div class="register-link">
+        <p>Henüz hesabınız yok mu?</p>
+        <a href="{% url 'register' %}" id="customerRegisterBtn">
+          <i class="fas fa-user-plus"></i>
+          Müşteri Hesabı Oluştur
+        </a>
+      </div>
+
+      <!-- İnactive overlay -->
+      <div class="inactive-overlay" style="display: none;">
+        <div class="placeholder-img">
+          <i class="fas fa-building"></i>
+        </div>
+        <h3>İşletme Girişi</h3>
+        <p>İşletme hesabınızla giriş yapmak için yukarıdaki "İşletme Girişi" sekmesine tıklayın.</p>
+      </div>
+    </div>
+
+    <!-- İşletme Giriş Formu -->
+    <div class="form-section inactive" id="providerForm">
+      <div class="form-title">
+        <i class="fas fa-store"></i>
+        İşletme Girişi
+      </div>
+      <p class="form-subtitle">İşletme panelinize giriş yapın</p>
+      
+      <form method="post" action="" id="providerLoginForm">
+        {% csrf_token %}
+        <input type="hidden" name="user_type" value="provider" />
+        
+        <div class="form-group">
+          <label>İşletme Kullanıcı Adı</label>
+          <input type="text" name="username" required placeholder="İşletme kullanıcı adınız" autocomplete="username">
+        </div>
+
+        <div class="form-group">
+          <label>E-posta Adresi</label>
+          <input type="email" name="email" placeholder="İşletme e-posta adresiniz" autocomplete="email">
+        </div>
+
+        <div class="form-group">
+          <label>Şifre</label>
+          <div class="input-wrapper">
+            <input type="password" name="password" required placeholder="İşletme şifrenizi girin" id="providerPassword" autocomplete="current-password">
+            <i class="fas fa-eye password-toggle" onclick="togglePassword('providerPassword', this)"></i>
+          </div>
+          <div class="forgot-password">
+            <a href="#" onclick="alert('Şifre sıfırlama özelliği yakında eklenecek!')">Şifremi Unuttum</a>
+          </div>
+        </div>
+
+        <div class="remember-me">
+          <input type="checkbox" name="remember_me" id="providerRemember">
+          <label for="providerRemember">Beni Hatırla</label>
+        </div>
+
+        <button type="submit" class="submit-btn">
+          <i class="fas fa-building"></i>
+          İşletme Paneline Giriş
+        </button>
+      </form>
+
+      <div class="register-link">
+        <p>İşletme hesabınız yok mu?</p>
+        <a href="{% url 'register' %}" id="providerRegisterBtn">
+          <i class="fas fa-store"></i>
+          İşletme Hesabı Oluştur
+        </a>
+      </div>
+
+      <!-- İnactive overlay -->
+      <div class="inactive-overlay" style="display: none;">
+        <div class="placeholder-img">
+          <i class="fas fa-user"></i>
+        </div>
+        <h3>Müşteri Girişi</h3>
+        <p>Müşteri hesabınızla giriş yapmak için yukarıdaki "Müşteri Girişi" sekmesine tıklayın.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const btnCustomer = document.getElementById('btnCustomer');
+  const btnProvider = document.getElementById('btnProvider');
+  const customerForm = document.getElementById('customerForm');
+  const providerForm = document.getElementById('providerForm');
+
+  function setActiveForm(active) {
+    // Tüm overlay'leri gizle
+    document.querySelectorAll('.inactive-overlay').forEach(overlay => {
+      overlay.style.display = 'none';
+    });
+
+    if (active === 'customer') {
+      btnCustomer.classList.add('active');
+      btnProvider.classList.remove('active');
+      customerForm.classList.remove('inactive');
+      providerForm.classList.add('inactive');
+      
+      // Provider tarafında overlay göster
+      providerForm.querySelector('.inactive-overlay').style.display = 'block';
+    } else {
+      btnProvider.classList.add('active');
+      btnCustomer.classList.remove('active');
+      providerForm.classList.remove('inactive');
+      customerForm.classList.add('inactive');
+      
+      // Customer tarafında overlay göster
+      customerForm.querySelector('.inactive-overlay').style.display = 'block';
+    }
+  }
+
+  btnCustomer.onclick = () => setActiveForm('customer');
+  btnProvider.onclick = () => setActiveForm('provider');
+
+  // Sayfa yüklendiğinde customer aktif olduğu için provider overlay'ini göster
+  document.addEventListener('DOMContentLoaded', function() {
+    providerForm.querySelector('.inactive-overlay').style.display = 'block';
+  });
+
+  function togglePassword(inputId, icon) {
+    const input = document.getElementById(inputId);
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.classList.remove('fa-eye');
+      icon.classList.add('fa-eye-slash');
+    } else {
+      input.type = 'password';
+      icon.classList.remove('fa-eye-slash');
+      icon.classList.add('fa-eye');
+    }
+  }
+
+  // Form validation ve loading state
+  document.querySelectorAll('form').forEach(form => {
+    form.addEventListener('submit', function(e) {
+      const username = form.querySelector('input[name="username"]').value.trim();
+      const password = form.querySelector('input[name="password"]').value;
+      
+      if (!username || !password) {
+        e.preventDefault();
+        showMessage('Lütfen tüm alanları doldurun!', 'error');
+        return;
+      }
+      
+      // Loading state
+      form.classList.add('loading');
+      
+      // Simulate login process
+      setTimeout(() => {
+        form.classList.remove('loading');
+      }, 3000);
+    });
+  });
+
+  // Register butonları için kullanıcı tipini URL parametresi olarak gönder
+  document.getElementById('customerRegisterBtn').addEventListener('click', function(e) {
+    e.preventDefault();
+    // Customer kaydı için register sayfasına git
+    window.location.href = "{% url 'register' %}";
+  });
+
+  document.getElementById('providerRegisterBtn').addEventListener('click', function(e) {
+    e.preventDefault();
+    // Provider kaydı için register sayfasına git
+    window.location.href = "{% url 'register' %}";
+  });
+
+  // Input animations
+  document.querySelectorAll('input').forEach(input => {
+    input.addEventListener('focus', function() {
+      this.parentElement.style.transform = 'scale(1.02)';
+    });
+    
+    input.addEventListener('blur', function() {
+      this.parentElement.style.transform = 'scale(1)';
+    });
+  });
+
+  // Message function
+  function showMessage(message, type) {
+    // Bu fonksiyon Django messages framework'ü ile entegre edilebilir
+    const messageClass = type === 'error' ? 'error-message' : 'success-message';
+    const icon = type === 'error' ? 'fas fa-exclamation-circle' : 'fas fa-check-circle';
+    
+    console.log(`${type.toUpperCase()}: ${message}`);
+    // Gerçek uygulamada buraya toast notification eklenebilir
+  }
+
+  // Auto-focus first input
+  document.addEventListener('DOMContentLoaded', function() {
+    const firstInput = document.querySelector('.form-section:not(.inactive) input[type="text"]');
+    if (firstInput) {
+      firstInput.focus();
+    }
+  });
+
+  // Tab switching ile focus yönetimi
+  btnCustomer.addEventListener('click', function() {
+    setTimeout(() => {
+      customerForm.querySelector('input[name="username"]').focus();
+    }, 300);
+  });
+
+  btnProvider.addEventListener('click', function() {
+    setTimeout(() => {
+      providerForm.querySelector('input[name="username"]').focus();
+    }, 300);
+  });
+</script>
+
+</body>
+</html>

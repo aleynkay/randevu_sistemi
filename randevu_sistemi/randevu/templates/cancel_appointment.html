@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Randevu İptali - {{ appointment.provider.business_name }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar {
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+        .warning-card {
+            border: 2px solid #dc3545;
+            background: linear-gradient(135deg, #ffffff 0%, #fff5f5 100%);
+        }
+        .appointment-header {
+            background: linear-gradient(45deg, #dc3545, #c82333);
+            color: white;
+            padding: 30px;
+            border-radius: 15px 15px 0 0;
+            text-align: center;
+        }
+        .warning-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+            color: #dc3545;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        .appointment-details {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 20px 0;
+            border-left: 5px solid #dc3545;
+        }
+        .detail-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .detail-item:last-child {
+            margin-bottom: 0;
+        }
+        .detail-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(45deg, #dc3545, #c82333);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+        .btn-confirm-cancel {
+            background: linear-gradient(45deg, #dc3545, #c82333);
+            border: none;
+            border-radius: 25px;
+            padding: 15px 40px;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1em;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+        }
+        .btn-confirm-cancel:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(220, 53, 69, 0.4);
+            color: white;
+        }
+        .btn-keep {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            border: none;
+            border-radius: 25px;
+            padding: 15px 40px;
+            color: white;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .btn-keep:hover {
+            transform: translateY(-2px);
+            color: white;
+        }
+        .warning-box {
+            background: linear-gradient(45deg, #fff3cd, #ffeaa7);
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+        .consequences-box {
+            background: linear-gradient(45deg, #f8d7da, #f5c6cb);
+            border: 2px solid #dc3545;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        .step {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #667eea;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 10px;
+            font-weight: bold;
+        }
+        .step.completed {
+            background: #28a745;
+        }
+        .step.active {
+            background: #dc3545;
+        }
+        .step-line {
+            width: 50px;
+            height: 2px;
+            background: #667eea;
+            margin-top: 19px;
+        }
+        .countdown-box {
+            background: linear-gradient(45deg, #17a2b8, #138496);
+            color: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .countdown-timer {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        .reason-section {
+            margin: 25px 0;
+        }
+        .reason-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            margin: 10px 0;
+            background: white;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .reason-item:hover {
+            border-color: #dc3545;
+            background: #fff5f5;
+        }
+        .reason-item input[type="radio"] {
+            margin-right: 15px;
+            transform: scale(1.2);
+        }
+        .custom-reason {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            margin-top: 10px;
+            transition: border-color 0.3s ease;
+        }
+        .custom-reason:focus {
+            border-color: #dc3545;
+            box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="{% url 'home' %}">
+                <i class="fas fa-calendar-check text-primary"></i> RandevuSis
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="{% url 'my_appointments' %}">
+                    <i class="fas fa-arrow-left"></i> Randevularım
+                </a>
+                <a class="nav-link" href="{% url 'customer_dashboard' %}">
+                    <i class="fas fa-tachometer-alt"></i> Panel
+                </a>
+                <a class="nav-link" href="{% url 'logout' %}">
+                    <i class="fas fa-sign-out-alt"></i> Çıkış
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <!-- Step Indicator -->
+        <div class="step-indicator">
+            <div class="step completed">1</div>
+            <div class="step-line"></div>
+            <div class="step completed">2</div>
+            <div class="step-line"></div>
+            <div class="step active">3</div>
+        </div>
+
+        <!-- Messages -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    <i class="fas fa-info-circle"></i> {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Main Card -->
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-xl-6">
+                <div class="card warning-card">
+                    <!-- Warning Header -->
+                    <div class="appointment-header">
+                        <i class="fas fa-exclamation-triangle warning-icon"></i>
+                        <h2 class="mb-2">Randevu İptali</h2>
+                        <p class="mb-0 opacity-75">
+                            <i class="fas fa-building"></i>
+                            {{ appointment.provider.business_name }}
+                        </p>
+                    </div>
+
+                    <div class="card-body p-4">
+                        <div class="text-center mb-4">
+                            <h4 class="text-danger">
+                                <i class="fas fa-calendar-times"></i>
+                                Bu randevuyu iptal etmek istediğinizden emin misiniz?
+                            </h4>
+                            <p class="text-muted">İptal işlemi geri alınamaz</p>
+                        </div>
+
+                        <!-- Appointment Details -->
+                        <div class="appointment-details">
+                            <h5 class="mb-3 text-danger">
+                                <i class="fas fa-info-circle"></i> İptal Edilecek Randevu
+                            </h5>
+
+                            <div class="detail-item">
+                                <div class="detail-icon">
+                                    <i class="fas fa-calendar"></i>
+                                </div>
+                                <div>
+                                    <strong>Randevu Tarihi</strong><br>
+                                    <span class="fs-5 text-danger">{{ appointment.date|date:"d F Y, l" }}</span>
+                                </div>
+                            </div>
+
+                            <div class="detail-item">
+                                <div class="detail-icon">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div>
+                                    <strong>Randevu Saati</strong><br>
+                                    <span class="fs-5 text-danger">{{ appointment.time|time:"H:i" }}</span>
+                                </div>
+                            </div>
+
+                            {% if appointment.description %}
+                            <div class="detail-item">
+                                <div class="detail-icon">
+                                    <i class="fas fa-info-circle"></i>
+                                </div>
+                                <div>
+                                    <strong>Açıklama</strong><br>
+                                    <span class="text-muted">{{ appointment.description }}</span>
+                                </div>
+                            </div>
+                            {% endif %}
+
+                            <div class="detail-item">
+                                <div class="detail-icon">
+                                    <i class="fas fa-phone"></i>
+                                </div>
+                                <div>
+                                    <strong>Firma İletişim</strong><br>
+                                    <span class="text-muted">
+                                        {% if appointment.provider.phone %}
+                                            {{ appointment.provider.phone }}
+                                        {% endif %}
+                                        {% if appointment.provider.email %}
+                                            <br>{{ appointment.provider.email }}
+                                        {% endif %}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Countdown Timer -->
+                        <div class="countdown-box" id="countdownBox">
+                            <h6><i class="fas fa-hourglass-half"></i> Randevuya Kalan Süre</h6>
+                            <div class="countdown-timer" id="countdownTimer">
+                                <!-- Will be populated by JavaScript -->
+                            </div>
+                        </div>
+
+                        <!-- Consequences Warning -->
+                        <div class="consequences-box">
+                            <div class="d-flex align-items-center mb-3">
+                                <i class="fas fa-exclamation-triangle fa-2x text-danger me-3"></i>
+                                <h6 class="mb-0 text-danger">İptal Etmenin Sonuçları:</h6>
+                            </div>
+                            <ul class="mb-0">
+                                <li>Randevunuz tamamen iptal edilecek</li>
+                                <li>Bu randevu slotu diğer müşteriler için müsait hale gelecek</li>
+                                <li>Aynı tarih ve saatte tekrar randevu almak istiyorsanız yeniden rezervasyon yapmanız gerekecek</li>
+                                <li>Firma bilgilendirilecek</li>
+                            </ul>
+                        </div>
+
+                        <!-- Cancellation Reason -->
+                        <div class="reason-section">
+                            <h6 class="text-danger mb-3">İptal Sebebiniz (Opsiyonel):</h6>
+                            <form id="cancelForm" method="POST">
+                                {% csrf_token %}
+                                <div class="reason-item">
+                                    <input type="radio" name="cancel_reason" value="plan_change" id="reason1">
+                                    <label for="reason1">Planlarım değişti</label>
+                                </div>
+                                <div class="reason-item">
+                                    <input type="radio" name="cancel_reason" value="emergency" id="reason2">
+                                    <label for="reason2">Acil durum çıktı</label>
+                                </div>
+                                <div class="reason-item">
+                                    <input type="radio" name="cancel_reason" value="health" id="reason3">
+                                    <label for="reason3">Sağlık sorunu</label>
+                                </div>
+                                <div class="reason-item">
+                                    <input type="radio" name="cancel_reason" value="other" id="reason4">
+                                    <label for="reason4">Diğer</label>
+                                </div>
+                                <textarea class="custom-reason d-none"
+                                         name="custom_reason"
+                                         placeholder="Lütfen sebebinizi açıklayın..."
+                                         rows="3"></textarea>
+                            </form>
+                        </div>
+
+                        <!-- Final Warning -->
+                        <div class="warning-box">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-info-circle fa-2x text-warning me-3"></i>
+                                <div>
+                                    <h6 class="mb-2 text-warning">Son Uyarı!</h6>
+                                    <p class="mb-0 small">
+                                        Bu işlem geri alınamaz. Randevunuzu iptal etmek yerine,
+                                        firma ile iletişime geçerek erteleme veya değiştirme seçeneklerini
+                                        değerlendirmeyi düşünün.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="text-center">
+                            <div class="d-grid gap-3 d-md-flex justify-content-md-center">
+                                <button type="button" class="btn btn-confirm-cancel me-md-3" id="confirmCancelBtn">
+                                    <i class="fas fa-trash-alt"></i>
+                                    Evet, İptal Et
+                                </button>
+                                <a href="{% url 'my_appointments' %}" class="btn btn-keep">
+                                    <i class="fas fa-calendar-check"></i>
+                                    Randevumu Koru
+                                </a>
+                            </div>
+                        </div>
+
+                        <!-- Contact Alternative -->
+                        <div class="text-center mt-4">
+                            <div class="border-top pt-4">
+                                <h6 class="text-muted mb-3">
+                                    <i class="fas fa-lightbulb"></i> Alternatif Çözüm
+                                </h6>
+                                <p class="small text-muted mb-3">
+                                    İptal etmek yerine firma ile görüşerek randevunuzu erteleyebilir veya değiştirebilirsiniz.
+                                </p>
+                                {% if appointment.provider.phone %}
+                                <a href="tel:{{ appointment.provider.phone }}" class="btn btn-outline-primary btn-sm">
+                                    <i class="fas fa-phone"></i>
+                                    {{ appointment.provider.business_name }}'i Ara
+                                </a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Final Confirmation Modal -->
+    <div class="modal fade" id="finalConfirmModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Son Onay
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body text-center">
+                    <i class="fas fa-trash-alt fa-3x text-danger mb-3"></i>
+                    <h5>Randevunuz İptal Edilecek!</h5>
+                    <p class="text-muted">Bu işlem geri alınamaz. Devam etmek istediğinizden emin misiniz?</p>
+
+                    <div class="alert alert-danger">
+                        <strong>{{ appointment.date|date:"d F Y" }} - {{ appointment.time|time:"H:i" }}</strong><br>
+                        {{ appointment.provider.business_name }}
+                    </div>
+                </div>
+                <div class="modal-footer justify-content-center">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-arrow-left"></i> Geri Dön
+                    </button>
+                    <button type="button" class="btn btn-danger" id="finalConfirmBtn">
+                        <i class="fas fa-check"></i> Kesinlikle İptal Et
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Countdown timer
+        function startCountdown() {
+            const appointmentDate = new Date('{{ appointment.date|date:"Y-m-d" }} {{ appointment.time }}');
+            const countdownElement = document.getElementById('countdownTimer');
+            const countdownBox = document.getElementById('countdownBox');
+
+            function updateCountdown() {
+                const now = new Date();
+                const timeDiff = appointmentDate - now;
+
+                if (timeDiff > 0) {
+                    const days = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+                    const hours = Math.floor((timeDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const minutes = Math.floor((timeDiff % (1000 * 60 * 60)) / (1000 * 60));
+
+                    if (days > 0) {
+                        countdownElement.innerHTML = `${days} gün ${hours} saat ${minutes} dakika`;
+                    } else if (hours > 0) {
+                        countdownElement.innerHTML = `${hours} saat ${minutes} dakika`;
+                    } else {
+                        countdownElement.innerHTML = `${minutes} dakika`;
+                    }
+                } else {
+                    countdownBox.style.display = 'none';
+                }
+            }
+
+            updateCountdown();
+            setInterval(updateCountdown, 60000); // Update every minute
+        }
+
+        // Handle custom reason visibility
+        document.querySelectorAll('input[name="cancel_reason"]').forEach(function(radio) {
+            radio.addEventListener('change', function() {
+                const customReason = document.querySelector('.custom-reason');
+                if (this.value === 'other') {
+                    customReason.classList.remove('d-none');
+                    customReason.focus();
+                } else {
+                    customReason.classList.add('d-none');
+                    customReason.value = '';
+                }
+            });
+        });
+
+        // Handle cancel confirmation
+        document.getElementById('confirmCancelBtn').addEventListener('click', function() {
+            const modal = new bootstrap.Modal(document.getElementById('finalConfirmModal'));
+            modal.show();
+        });
+
+        // Handle final confirmation
+        document.getElementById('finalConfirmBtn').addEventListener('click', function() {
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> İptal Ediliyor...';
+            this.disabled = true;
+
+            // Add loading overlay
+            const overlay = document.createElement('div');
+            overlay.style.cssText = `
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0,0,0,0.8);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 9999;
+                color: white;
+                font-size: 1.2em;
+            `;
+            overlay.innerHTML = '<div class="text-center"><i class="fas fa-spinner fa-spin fa-3x mb-3"></i><br>Randevunuz iptal ediliyor...</div>';
+            document.body.appendChild(overlay);
+
+            // Submit form
+            document.getElementById('cancelForm').submit();
+        });
+
+        // Auto-hide alerts
+        setTimeout(function() {
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function(alert) {
+                const bsAlert = new bootstrap.Alert(alert);
+                bsAlert.close();
+            });
+        }, 5000);
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            startCountdown();
+        });
+    </script>
+</body>
+</html>
